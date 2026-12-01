@@ -19,21 +19,22 @@ const groups = view => view.groups.map(group => [group.name, ids(group.entries)]
 
 test('recent matches come from the full history, excluding newer unrelated recipes', () => {
   const view = libraryView(library, ' FISH ', ['meatballs', 'waffles', 'noodles', 'curry', 'cod']);
-  assert.deepEqual(ids(view.recent), ['noodles', 'curry']);
-  assert.deepEqual(groups(view), [['Title', ['cod', 'stew']], ['Steps', ['rice']]]);
+  assert.deepEqual(ids(view.recent), ['noodles', 'curry', 'cod']);
+  assert.deepEqual(groups(view), [['Title', ['stew']], ['Steps', ['rice']]]);
 });
 
-test('only the two latest matches are promoted and every other match keeps its usual order', () => {
-  const view = libraryView(library, 'fish', ['rice', 'stew', 'curry', 'cod']);
-  assert.deepEqual(ids(view.recent), ['rice', 'stew']);
-  assert.deepEqual(groups(view), [['Title', ['cod']], ['Ingredients', ['curry', 'noodles']]]);
+test('the five latest matches are promoted and older matches stay in the search results', () => {
+  const recipes = [...library, entry('tacos', 'Fish tacos', 'Non-vegan Mains')];
+  const view = libraryView(recipes, 'fish', ['rice', 'stew', 'curry', 'tacos', 'noodles', 'cod']);
+  assert.deepEqual(ids(view.recent), ['rice', 'stew', 'curry', 'tacos', 'noodles']);
+  assert.deepEqual(groups(view), [['Title', ['cod']]]);
 });
 
 test('an empty search promotes recent recipes across categories without duplicating them', () => {
-  const view = libraryView(library, '  ', ['noodles', 'meatballs', 'cod']);
-  assert.deepEqual(ids(view.recent), ['noodles', 'meatballs']);
+  const view = libraryView(library, '  ', ['noodles', 'meatballs', 'cod', 'rice', 'curry', 'stew']);
+  assert.deepEqual(ids(view.recent), ['noodles', 'meatballs', 'cod', 'rice', 'curry']);
   assert.deepEqual(groups(view), [
-    ['Breakfast', ['waffles']], ['Non-vegan Mains', ['cod', 'curry', 'stew']], ['Sides', ['rice']],
+    ['Breakfast', ['waffles']], ['Non-vegan Mains', ['stew']],
   ]);
 });
 

@@ -32,7 +32,7 @@ export function libraryView(library, query, recentIds) {
   }
   const matches = new Map(groups.flatMap(group => group.entries.map(entry => [entry.id, entry])));
   // Filter the full history before limiting it, so newer unrelated visits cannot hide matching ones.
-  const recent = recentIds.filter(id => matches.has(id)).slice(0, 2).map(id => matches.get(id));
+  const recent = recentIds.filter(id => matches.has(id)).slice(0, 5).map(id => matches.get(id));
   const promoted = new Set(recent);
   return {
     recent,
