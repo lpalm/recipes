@@ -12,7 +12,7 @@ produce:
 pantry:
 55 g regular-strength canned tomato paste
 360 ml dry red wine
-31 g Knorr granulated beef bouillon, plus up to {7 g} to finish
+31 g Knorr granulated beef bouillon
 40 ml Worcestershire sauce
 70 g cornstarch
 30 ml neutral oil for the beef
@@ -24,16 +24,13 @@ spices:
 kitchen:
 1.6 l water for the bouillon
 150 ml cold water for the slurry
-optional:
-180 g celery, diced
-20 g fresh parsley, chopped
 
 boneless beef shoulder roast + black pepper > prep beef: Remove obvious exterior fat lumps, cut into {=2}–{=3} cm cubes, pat dry and season with black pepper.
 prep beef + neutral oil for the beef > brown: Heat the oil in a large frying pan over medium-high heat. Spread about {=one-third} of the beef in a single, uncrowded layer. Let the underside brown deeply before turning the pieces to brown another side. [large frying pan]
-neutral oil for the vegetables + yellow onion + celery + garlic + regular-strength canned tomato paste > aromatics: While the beef browns, heat the oil in the Instant Pot on Sauté Normal. Cook the onion and optional celery for {=5}–{=7} minutes until softened. Stir in the garlic and tomato paste, cook for {=1} minute, then press Cancel. [8-quart Instant Pot]
+neutral oil for the vegetables + yellow onion + garlic + regular-strength canned tomato paste > aromatics: While the beef browns, heat the oil in the Instant Pot on Sauté Normal. Cook the onion for {=5}–{=7} minutes until softened. Stir in the garlic and tomato paste, cook for {=1} minute, then press Cancel. [8-quart Instant Pot]
 aromatics + brown + dry red wine > deglaze: Transfer the browned beef to the Instant Pot with tongs. Leave the fat in the frying pan and discard any blackened scraps. Pour the wine into the hot frying pan. As it bubbles, scrape up the browned bits with a wooden spoon. Pour the wine, browned bits, and fat into the Instant Pot and stir to loosen any tomato paste stuck to the bottom.
-Knorr granulated beef bouillon + water for the bouillon > bouillon: Dissolve {31 g} bouillon granules in the water. Reserve {500 ml} for the finish.
-deglaze + bouillon + Worcestershire sauce + MSG + dried thyme > pressure cook: Add {1.1 l} prepared bouillon, the Worcestershire, MSG and thyme to the Instant Pot. Add the remaining uncooked beef and its juices and stir. Cook on High Pressure for {=35} minutes. If the beef is still chewy, pressure-cook for {=5}–{=10} more minutes. ~35 min
-pressure cook + Yukon Gold potatoes + carrots > vegetables: Add the potatoes and carrots to the beef. Cook on High Pressure for {=5} minutes, then quick-release. ~5 min
-cornstarch + cold water for the slurry > slurry: Whisk the cornstarch and cold water together.
-vegetables + slurry + fresh parsley > finish: Add the reserved {500 ml} bouillon and bring to a simmer on Sauté Normal. Gradually stir in the slurry and simmer for {=1}–{=2} minutes, until thickened. Taste and add up to {7 g} more bouillon if needed. Finish with parsley if you like.
+Knorr granulated beef bouillon + water for the bouillon > bouillon: Dissolve the bouillon granules in the water.
+deglaze + bouillon + Worcestershire sauce + MSG + dried thyme > pressure cook: Add all the prepared bouillon, the Worcestershire, MSG and thyme to the Instant Pot. Add the remaining uncooked beef and its juices and stir. Cook on High Pressure for {=35} minutes. If the beef is still chewy, pressure-cook for {=5}–{=10} more minutes. ~35 min
+pressure cook + Yukon Gold potatoes + carrots > vegetables: Add the potatoes and carrots. Cook on High Pressure for {=5} minutes, then quick-release. ~5 min
+cornstarch + cold water for the slurry > slurry: Whisk the cornstarch and cold water until smooth.
+vegetables + slurry > finish: Gradually stir in the slurry and simmer for {=1}–{=2} minutes, stirring, until the gravy coats a spoon. Serve.
