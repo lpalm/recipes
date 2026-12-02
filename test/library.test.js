@@ -23,18 +23,19 @@ test('recent matches come from the full history, excluding newer unrelated recip
   assert.deepEqual(groups(view), [['Title', ['stew']], ['Steps', ['rice']]]);
 });
 
-test('the five latest matches are promoted and older matches stay in the search results', () => {
-  const recipes = [...library, entry('tacos', 'Fish tacos', 'Non-vegan Mains')];
-  const view = libraryView(recipes, 'fish', ['rice', 'stew', 'curry', 'tacos', 'noodles', 'cod']);
-  assert.deepEqual(ids(view.recent), ['rice', 'stew', 'curry', 'tacos', 'noodles']);
+test('even the sixth opened match ranks above an unopened title match', () => {
+  const recipes = [...library, entry('tacos', 'Fish tacos', 'Non-vegan Mains'), entry('wraps', 'Fish wraps', 'Sides')];
+  const view = libraryView(recipes, 'fish', ['rice', 'stew', 'tacos', 'noodles', 'wraps', 'curry']);
+  assert.deepEqual(ids(view.recent), ['rice', 'stew', 'tacos', 'noodles', 'wraps', 'curry']);
   assert.deepEqual(groups(view), [['Title', ['cod']]]);
 });
 
-test('an empty search promotes recent recipes across categories without duplicating them', () => {
-  const view = libraryView(library, '  ', ['noodles', 'meatballs', 'cod', 'rice', 'curry', 'stew']);
-  assert.deepEqual(ids(view.recent), ['noodles', 'meatballs', 'cod', 'rice', 'curry']);
+test('categories show older visits in opening order before unopened recipes below the five shortcuts', () => {
+  const recipes = [...library, entry('tacos', 'Tacos', 'Non-vegan Mains')];
+  const view = libraryView(recipes, '  ', ['waffles', 'rice', 'tacos', 'noodles', 'meatballs', 'stew', 'curry']);
+  assert.deepEqual(ids(view.recent), ['waffles', 'rice', 'tacos', 'noodles', 'meatballs']);
   assert.deepEqual(groups(view), [
-    ['Breakfast', ['waffles']], ['Non-vegan Mains', ['stew']],
+    ['Non-vegan Mains', ['stew', 'curry', 'cod']],
   ]);
 });
 

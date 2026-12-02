@@ -11,32 +11,39 @@ const categoryRank = c => { const i = CATEGORY_ORDER.indexOf(c); return i < 0 ? 
 
 export function libraryView(library, query, recentIds) {
   const q = query.trim().toLowerCase();
-  const recipes = library.filter(e => e.recipe);
-  let groups;
-  if (q) {
-    const seen = new Set();
-    groups = SEARCH_TIERS.map(([name, text]) => {
-      const entries = recipes.filter(e => !seen.has(e) && text(e).toLowerCase().includes(q));
-      entries.forEach(e => seen.add(e));
-      return { name, entries };
-    }).filter(group => group.entries.length);
-  } else {
-    const categories = new Map();
-    for (const entry of recipes) {
-      const name = entry.recipe.category || '';
-      if (!categories.has(name)) categories.set(name, []);
-      categories.get(name).push(entry);
-    }
-    groups = [...categories.keys()].sort((a, b) => categoryRank(a) - categoryRank(b) || a.localeCompare(b))
-      .map(name => ({ name, entries: categories.get(name) }));
+  const unopened = new Map();
+  for (const entry of library) {
+    if (entry.recipe) unopened.set(entry.id, entry);
   }
-  const matches = new Map(groups.flatMap(group => group.entries.map(entry => [entry.id, entry])));
-  // Filter the full history before limiting it, so newer unrelated visits cannot hide matching ones.
-  const recent = recentIds.filter(id => matches.has(id)).slice(0, 5).map(id => matches.get(id));
-  const promoted = new Set(recent);
+  const opened = [];
+  for (const id of recentIds) {
+    const entry = unopened.get(id);
+    if (entry) {
+      opened.push(entry);
+      unopened.delete(id);
+    }
+  }
+
+  if (q) {
+    const matchTier = entry => SEARCH_TIERS.findIndex(([, text]) => text(entry).toLowerCase().includes(q));
+    const groups = SEARCH_TIERS.map(([name]) => ({ name, entries: [] }));
+    for (const entry of unopened.values()) {
+      const tier = matchTier(entry);
+      if (tier >= 0) groups[tier].entries.push(entry);
+    }
+    return { recent: opened.filter(entry => matchTier(entry) >= 0), groups: groups.filter(group => group.entries.length) };
+  }
+
+  const recent = opened.splice(0, 5);
+  const categories = new Map();
+  for (const entry of [...opened, ...unopened.values()]) {
+    const name = entry.recipe.category || '';
+    if (!categories.has(name)) categories.set(name, []);
+    categories.get(name).push(entry);
+  }
   return {
     recent,
-    groups: groups.map(({ name, entries }) => ({ name, entries: entries.filter(entry => !promoted.has(entry)) }))
-      .filter(group => group.entries.length),
+    groups: [...categories.keys()].sort((a, b) => categoryRank(a) - categoryRank(b) || a.localeCompare(b))
+      .map(name => ({ name, entries: categories.get(name) })),
   };
 }
