@@ -91,8 +91,7 @@ input.portions::-webkit-outer-spin-button, input.portions::-webkit-inner-spin-bu
 .stepview .instruction { margin: 0; font-size: 1.6em; line-height: 1.22; font-weight: 500; letter-spacing: -0.01em; }
 .inputs { font-size: 1.2em; }
 .inputs li { padding: 0.22em 0; }
-.inputs .from b, .inputs .from span, .inputs i { color: var(--muted); font-style: normal; }
-.inputs .from b { font-weight: 500; }
+.inputs i { color: var(--muted); font-style: normal; }
 .gear { margin: 0; color: var(--accent); font-size: 1em; font-weight: 500; }
 .timer { align-self: flex-start; font-variant-numeric: tabular-nums; font-size: 1.15em; border: 1px solid var(--line); gap: 0.4em; }
 .timer.running { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); font-weight: 600; }

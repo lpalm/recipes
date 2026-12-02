@@ -18,7 +18,7 @@ pantry:
 4 1/2 tsp cider vinegar
 2 tsp vegan Worcestershire sauce
 2 tsp honey
-1 1/2 tsp tomato paste
+1 1/2 tsp regular-strength canned tomato paste
 bakery:
 14 whole wheat hamburger buns, split and toasted
 spices:
@@ -28,4 +28,4 @@ spices:
 
 olive oil + large sweet onion + medium green pepper + medium sweet red pepper + medium carrot + garlic > sauté: Heat the oil in a large skillet over medium-high and cook the vegetables, stirring, until crisp-tender, {=6} to {=8} minutes; add the garlic and cook {=1} minute. ~8 min [large skillet]
 sauté + reduced-sodium vegetable broth + dried red lentils > simmer: Add, bring to a boil, then simmer uncovered, stirring now and then, until the lentils are tender. ~15 min
-simmer + plum tomatoes + tomato sauce + chili powder + yellow mustard + cider vinegar + vegan Worcestershire sauce + honey + tomato paste + salt + pepper + whole wheat hamburger buns > thicken: Stir in, bring to a boil, then simmer until thickened and serve on the buns. ~10 min
+simmer + plum tomatoes + tomato sauce + chili powder + yellow mustard + cider vinegar + vegan Worcestershire sauce + honey + regular-strength canned tomato paste + salt + pepper + whole wheat hamburger buns > thicken: Stir in, bring to a boil, then simmer until thickened and serve on the buns. ~10 min

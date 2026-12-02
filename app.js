@@ -1,6 +1,6 @@
 // Screens and navigation: library → recipe (list, map) → one step per screen. State lives in localStorage.
 import { parseRecipe } from './parser.js';
-import { layoutMap, chainOf } from './map.js';
+import { layoutMap } from './map.js';
 import { formatAmount, formatOven, formatDuration, clock } from './units.js';
 import { libraryView } from './library.js';
 import { formatText } from './recipe-text.js';
@@ -27,12 +27,6 @@ const ICON = {
   chevron: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
 };
 const portionsLabel = n => `${n} ${n === 1 ? 'portion' : 'portions'}`;
-// "step 9", "steps 1–6" or "steps 1–3, 6" for a pot's step numbers.
-const stepRange = nums => {
-  const runs = [];
-  nums.forEach(n => { const last = runs[runs.length - 1]; if (last && last[1] === n - 1) last[1] = n; else runs.push([n, n]); });
-  return `${nums.length > 1 ? 'steps' : 'step'} ${runs.map(([a, b]) => a === b ? a : `${a}–${b}`).join(', ')}`;
-};
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // Amount and name as two aligned columns; the name spans both when there is no amount.
 const quantityHtml = (ingredient, factor, system, withPrep = false) => {
@@ -198,9 +192,9 @@ function showStep(entry, n) {
   const { factor, system } = settings(entry);
   const next = recipe.steps[n];
   const gear = [...step.equipment, step.oven && `oven ${formatOven(step.oven)}`].filter(Boolean).join(' · ');
-  const inputs = step.inputs.map(({ kind, index }) => kind === 'step'
-    ? `<li class="from"><b>${esc(stepRange(chainOf(recipe.steps, index)))}</b><span>${esc(recipe.steps[index].label)}</span></li>`
-    : `<li>${quantityHtml(recipe.ingredients[index], factor, system, true)}</li>`).join('');
+  const ingredientRows = step.inputs
+    .filter(input => input.kind === 'ingredient')
+    .map(({ index }) => `<li>${quantityHtml(recipe.ingredients[index], factor, system, true)}</li>`).join('');
   const direction = shownStep && shownStep.id === id ? Math.sign(n - shownStep.n) : 0;
   shownStep = { id, n };
   store.set(`step/${id}`, n);
@@ -213,7 +207,7 @@ function showStep(entry, n) {
     <main class="stepview ${direction > 0 ? 'enter-next' : direction < 0 ? 'enter-back' : ''}" id="step">
       <p class="label">${esc(step.label)}</p>
       <p class="instruction">${esc(formatText(step.instruction, factor, system))}</p>
-      <ul class="inputs">${inputs}</ul>
+      ${ingredientRows ? `<ul class="inputs">${ingredientRows}</ul>` : ''}
       ${gear ? `<p class="gear">${esc(gear)}</p>` : ''}
       ${step.minutes ? `<button class="big timer" id="timer" data-timer-for="${id}/${n}" data-total="${step.minutes * 60}"></button>` : ''}
     </main>
@@ -307,7 +301,7 @@ app.addEventListener('touchstart', e => { touchStart = e.touches[0]; }, { passiv
 app.addEventListener('touchend', e => {
   if (!touchStart || !stepNav) return;
   const dx = e.changedTouches[0].clientX - touchStart.clientX, dy = e.changedTouches[0].clientY - touchStart.clientY;
-  if (Math.abs(dx) > 60 && Math.abs(dy) < 40) stepNav(dx < 0 ? 1 : -1);
+  if (Math.abs(dx) > 60 && Math.abs(dy) < 40) stepNav(Math.sign(dx));
 }, { passive: true });
 app.addEventListener('click', e => {
   const bar = e.target.closest('[data-timer]');

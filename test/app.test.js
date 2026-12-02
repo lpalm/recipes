@@ -9,14 +9,17 @@ const element = () => ({
   replaceWith(input) { this.replacement = input; }, focus() {}, select() {},
 });
 
-test('changing portions updates shopping, map and step amounts, including substitutes and instruction quantities', async () => {
+test('changing portions updates shopping, map and step amounts, including substitutes and instruction quantities', async t => {
   const fixture = `T
 portions 8
 100 g cream, or {180 g} half-and-half
 1300 g sauce, {2} small jars
 1/8 tsp spice
 1 can beans, {=15 oz} per can
-cream + sauce + spice + beans > mix: Add {2 to 3 tbsp} water. Heat for {=5 minutes}.`;
+10 g parsley
+cream + sauce + spice + beans > mix: Add {2 to 3 tbsp} water. Heat for {=5 minutes}.
+mix + parsley > garnish: Sprinkle with parsley.
+garnish > serve: Serve warm.`;
   const storage = new Map([['shopping', 'true']]);
   const nodes = new Map(), events = new Map();
   const node = key => { if (!nodes.has(key)) nodes.set(key, element()); return nodes.get(key); };
@@ -85,4 +88,28 @@ cream + sauce + spice + beans > mix: Add {2 to 3 tbsp} water. Heat for {=5 minut
   assert.ok(html.includes('<b>0.0625 tsp</b><span>spice</span>'));
   assert.ok(html.includes('1 small jars'));
   assert.ok(html.includes('15 oz per can'));
+
+  await t.test('cooking screens list only ingredients added in the current step', () => {
+    navigate('#/r/sample/2');
+    assert.ok(html.includes('<span>parsley</span>'));
+    assert.doesNotMatch(html, /\bmix\b/);
+    navigate('#/r/sample/3');
+    assert.ok(html.includes('Serve warm.'));
+    assert.doesNotMatch(html, /<ul\b/);
+  });
+
+  await t.test('a rightward swipe advances one step and a leftward swipe goes back one', () => {
+    const swipe = (fromX, toX) => {
+      app.listeners.touchstart({ touches: [{ clientX: fromX, clientY: 120 }] });
+      app.listeners.touchend({ changedTouches: [{ clientX: toX, clientY: 120 }] });
+      events.get('hashchange')();
+    };
+    navigate('#/r/sample/2');
+    swipe(80, 260);
+    assert.match(html, /<span class="count">3 of 3<\/span>/);
+    swipe(80, 260);
+    assert.match(html, /<span class="count">3 of 3<\/span>/);
+    swipe(260, 80);
+    assert.match(html, /<span class="count">2 of 3<\/span>/);
+  });
 });
