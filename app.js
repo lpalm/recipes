@@ -18,7 +18,8 @@ const library = [];
 let timers = store.get('timers', []);
 let audio = null;
 let stepNav = null; // set while a step is shown: direction → move to the neighbouring step
-let shownStep = null; // last step shown, so the next one slides in from the right side
+let shownStep = null; // last step shown, to animate movement between steps of the same recipe
+let touchStart = null;
 
 const ICON = {
   back: '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
@@ -54,6 +55,7 @@ function route() {
   const parts = location.hash.slice(2).split('/');
   const entry = parts[0] === 'r' && library.find(e => e.id === parts[1]);
   stepNav = null;
+  touchStart = null;
   if (entry && entry.recipe) {
     store.set('last', location.hash);
     const recent = store.get('recent', []);
@@ -189,7 +191,7 @@ function showStep(entry, n) {
   const { id, recipe } = entry;
   const step = recipe.steps[n - 1];
   if (!step) { location.replace(`#/r/${id}`); return; }
-  const { factor, system } = settings(entry);
+  const { portions, factor, system } = settings(entry);
   const next = recipe.steps[n];
   const gear = [...step.equipment, step.oven && `oven ${formatOven(step.oven)}`].filter(Boolean).join(' · ');
   const ingredientRows = step.inputs
@@ -202,7 +204,11 @@ function showStep(entry, n) {
   stepNav = d => { const to = n + d; if (to >= 1 && to <= recipe.steps.length) location.hash = `#/r/${id}/${to}`; };
   app.innerHTML = `
     <div class="progress"><i style="width:${(n / recipe.steps.length) * 100}%"></i></div>
-    <header class="bar"><a class="back" href="#/r/${id}" aria-label="recipe">${ICON.back}</a><span class="count">${n} of ${recipe.steps.length}</span><a class="maplink" href="#/r/${id}/map" aria-label="map">${ICON.map}</a></header>
+    <header class="bar step-header">
+      <a class="back" href="#/r/${id}" aria-label="recipe">${ICON.back}</a>
+      <span class="count">${n} of ${recipe.steps.length}</span>
+      <div class="step-tools"><small>${portionsLabel(portions)}</small><a class="maplink" href="#/r/${id}/map" aria-label="map">${ICON.map}</a></div>
+    </header>
     <div class="timers" id="timers"></div>
     <main class="stepview ${direction > 0 ? 'enter-next' : direction < 0 ? 'enter-back' : ''}" id="step">
       <p class="label">${esc(step.label)}</p>
@@ -296,13 +302,20 @@ async function keepAwake(on) {
   if (!on && wakeLock) wakeLock.release();
 }
 
-let touchStart = null;
-app.addEventListener('touchstart', e => { touchStart = e.touches[0]; }, { passive: true });
-app.addEventListener('touchend', e => {
-  if (!touchStart || !stepNav) return;
-  const dx = e.changedTouches[0].clientX - touchStart.clientX, dy = e.changedTouches[0].clientY - touchStart.clientY;
-  if (Math.abs(dx) > 60 && Math.abs(dy) < 40) stepNav(Math.sign(dx));
+app.addEventListener('touchstart', e => {
+  touchStart = stepNav && e.touches.length === 1 ? e.touches[0] : null;
 }, { passive: true });
+app.addEventListener('touchcancel', () => { touchStart = null; }, { passive: true });
+app.addEventListener('touchend', e => {
+  const start = touchStart;
+  touchStart = null;
+  if (!start) return;
+  const end = e.changedTouches[0];
+  const dx = end.clientX - start.clientX;
+  if (Math.abs(dx) <= 60 || Math.abs(dx) <= Math.abs(end.clientY - start.clientY)) return;
+  if (e.cancelable) e.preventDefault(); // Keep a handled swipe from also triggering a tap.
+  stepNav(Math.sign(dx));
+}, { passive: false });
 app.addEventListener('click', e => {
   const bar = e.target.closest('[data-timer]');
   if (!bar) return;

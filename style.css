@@ -75,18 +75,23 @@ input.portions::-webkit-outer-spin-button, input.portions::-webkit-inner-spin-bu
 
 .progress { height: 3px; background: var(--line); flex: none; }
 .progress i { display: block; height: 100%; background: var(--accent); border-radius: 0 2px 2px 0; }
-.count { flex: 1; text-align: center; color: var(--muted); font-size: 17px; }
+.step-header { display: grid; grid-template-columns: 1fr auto 1fr; }
+.step-header .back { justify-self: start; }
+.count { text-align: center; color: var(--muted); font-size: 17px; }
+.step-tools { display: flex; align-items: center; justify-self: end; }
+.step-tools small { color: var(--muted); font-size: 13px; white-space: nowrap; }
 .maplink { display: flex; align-items: center; color: var(--accent); padding: 6px 0 6px 12px; }
 .timers { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 20px 8px; }
 .timers:empty { display: none; }
 .timerbar { background: var(--surface); border-radius: 12px; padding: 8px 14px; font-variant-numeric: tabular-nums; color: var(--accent); font-size: 18px; font-weight: 500; }
 .timerbar.rang { background: var(--accent); color: var(--accent-ink); animation: blink 1s steps(2) infinite; }
 @keyframes blink { to { opacity: 0.5; } }
+#app:has(.stepview) > * { touch-action: pan-y pinch-zoom; }
 .stepview { flex: 1; overflow: auto; padding: 6px 20px; font-size: calc(var(--scale, 1) * 20px); display: flex; flex-direction: column; gap: 0.7em; }
 .stepview.enter-next { animation: enter-next 0.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .stepview.enter-back { animation: enter-back 0.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
-@keyframes enter-next { from { transform: translateX(28px); opacity: 0; } }
-@keyframes enter-back { from { transform: translateX(-28px); opacity: 0; } }
+@keyframes enter-next { from { transform: translateX(-28px); opacity: 0; } }
+@keyframes enter-back { from { transform: translateX(28px); opacity: 0; } }
 .stepview .label { margin: 0; font-size: 0.85em; color: var(--accent); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; }
 .stepview .instruction { margin: 0; font-size: 1.6em; line-height: 1.22; font-weight: 500; letter-spacing: -0.01em; }
 .inputs { font-size: 1.2em; }

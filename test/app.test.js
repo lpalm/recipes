@@ -19,7 +19,8 @@ portions 8
 10 g parsley
 cream + sauce + spice + beans > mix: Add {2 to 3 tbsp} water. Heat for {=5 minutes}.
 mix + parsley > garnish: Sprinkle with parsley.
-garnish > serve: Serve warm.`;
+garnish > serve: Serve warm.
+serve > store: Refrigerate leftovers.`;
   const storage = new Map([['shopping', 'true']]);
   const nodes = new Map(), events = new Map();
   const node = key => { if (!nodes.has(key)) nodes.set(key, element()); return nodes.get(key); };
@@ -69,6 +70,7 @@ garnish > serve: Serve warm.`;
   assert.ok(html.includes('<b>200 g</b> cream</span>'));
   assert.ok(html.includes('<b>2.6 kg</b><span>sauce</span>'));
   navigate('#/r/sample/1');
+  assert.ok(html.includes('<small>16 portions</small>'));
   assert.ok(html.includes('<b>200 g</b><span>cream<i>, or 360 g half-and-half</i>'));
   assert.ok(html.includes('<b>2.6 kg</b><span>sauce<i>, 4 small jars</i>'));
   assert.ok(html.includes('15 oz per can'));
@@ -85,6 +87,7 @@ garnish > serve: Serve warm.`;
   navigate('#/r/sample');
   portions(4);
   navigate('#/r/sample/1');
+  assert.ok(html.includes('<small>4 portions</small>'));
   assert.ok(html.includes('<b>0.0625 tsp</b><span>spice</span>'));
   assert.ok(html.includes('1 small jars'));
   assert.ok(html.includes('15 oz per can'));
@@ -98,18 +101,28 @@ garnish > serve: Serve warm.`;
     assert.doesNotMatch(html, /<ul\b/);
   });
 
-  await t.test('a rightward swipe advances one step and a leftward swipe goes back one', () => {
-    const swipe = (fromX, toX) => {
-      app.listeners.touchstart({ touches: [{ clientX: fromX, clientY: 120 }] });
-      app.listeners.touchend({ changedTouches: [{ clientX: toX, clientY: 120 }] });
-      events.get('hashchange')();
+  await t.test('mostly horizontal swipes move one step in finger direction and consume the tap', () => {
+    const swipe = (dx, dy, cancelable = true) => {
+      app.listeners.touchstart({ touches: [{ clientX: 180, clientY: 200 }] });
+      const end = Object.assign(new Event('touchend', { cancelable }), {
+        changedTouches: [{ clientX: 180 + dx, clientY: 200 + dy }],
+      });
+      const before = location.hash;
+      app.listeners.touchend(end);
+      if (location.hash !== before) events.get('hashchange')();
+      return end.defaultPrevented;
     };
-    navigate('#/r/sample/2');
-    swipe(80, 260);
-    assert.match(html, /<span class="count">3 of 3<\/span>/);
-    swipe(80, 260);
-    assert.match(html, /<span class="count">3 of 3<\/span>/);
-    swipe(260, 80);
-    assert.match(html, /<span class="count">2 of 3<\/span>/);
+    navigate('#/r/sample/3');
+    swipe(160, 48, false);
+    assert.equal(location.hash, '#/r/sample/4');
+    assert.equal(swipe(160, 0), true);
+    assert.equal(location.hash, '#/r/sample/4');
+    assert.equal(swipe(-160, 0), true);
+    assert.equal(location.hash, '#/r/sample/3');
+    swipe(-160, -48, false);
+    assert.equal(location.hash, '#/r/sample/2');
+    assert.equal(swipe(70, 160), false);
+    assert.equal(swipe(0, 0), false);
+    assert.equal(location.hash, '#/r/sample/2');
   });
 });
