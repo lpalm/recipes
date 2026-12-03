@@ -8,7 +8,7 @@ pantry:
 dairy:
 300 ml full fat milk, cow or oat
 kitchen:
-15 g hot water
+20 g hot water
 ice
 
 decaf instant coffee + sugar + hot water + full fat milk + ice > whip: Whisk the coffee, sugar and hot water until beige and fluffy, then spoon over a glass of milk with ice. [bowl]
