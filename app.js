@@ -15,6 +15,7 @@ const store = {
   remove(key) { localStorage.removeItem(key); },
 };
 const library = [];
+let refreshSequence = 0;
 let timers = store.get('timers', []);
 let audio = null;
 let stepNav = null; // set while a step is shown: direction → move to the neighbouring step
@@ -40,29 +41,63 @@ const settings = ({ id, recipe }) => {
   return { portions, factor: portions / recipe.portions, system: store.get('units', 'metric') };
 };
 
+function recipeRoute(hash) {
+  const [, view, id, step] = hash.split('/');
+  return view === 'r' ? { id, step } : {};
+}
+
+async function fetchRecipeSource(id, cache) {
+  const response = await fetch(`recipes/${id}.txt`, { cache });
+  if (!response.ok) throw new Error(`Could not load ${id} (HTTP ${response.status})`);
+  return response.text();
+}
+
 async function loadLibrary() {
   const index = await (await fetch('recipes/index.txt')).text();
   const ids = index.split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('#'));
+  const open = recipeRoute(location.hash || store.get('last', ''));
   const entries = await Promise.all(ids.map(async id => {
-    try { return { id, recipe: parseRecipe(await (await fetch(`recipes/${id}.txt`)).text()) }; }
-    catch (e) { return { id, error: e.message }; }
+    try {
+      const source = await fetchRecipeSource(id, id === open.id ? 'no-cache' : 'default');
+      return { id, source, recipe: parseRecipe(source) };
+    } catch (e) { return { id, error: e.message }; }
   }));
   const title = e => e.recipe ? e.recipe.title : e.id;
   library.push(...entries.sort((a, b) => title(a).localeCompare(title(b))));
 }
 
+async function refreshOpenRecipe() {
+  const { id } = recipeRoute(location.hash);
+  const entry = library.find(e => e.id === id);
+  if (!entry?.recipe) return;
+  const sequence = ++refreshSequence;
+  try {
+    const source = await fetchRecipeSource(id, 'no-cache');
+    if (sequence !== refreshSequence || recipeRoute(location.hash).id !== id || source === entry.source) return;
+    entry.recipe = parseRecipe(source);
+    entry.source = source;
+  } catch (error) {
+    console.warn(`Could not refresh ${id}`, error);
+    return;
+  }
+  const scrollArea = () => document.getElementById('step') || app.querySelector('.page');
+  const scrollTop = scrollArea().scrollTop;
+  route();
+  scrollArea().scrollTop = scrollTop;
+}
+
 function route() {
-  const parts = location.hash.slice(2).split('/');
-  const entry = parts[0] === 'r' && library.find(e => e.id === parts[1]);
+  const { id, step } = recipeRoute(location.hash);
+  const entry = library.find(e => e.id === id);
   stepNav = null;
   touchStart = null;
   if (entry && entry.recipe) {
     store.set('last', location.hash);
     const recent = store.get('recent', []);
     if (recent[0] !== entry.id) store.set('recent', [entry.id, ...recent.filter(id => id !== entry.id)]);
-    if (parts[2] && parts[2] !== 'map') return showStep(entry, Number(parts[2]));
+    if (step && step !== 'map') return showStep(entry, Number(step));
     showRecipe(entry);
-    if (parts[2] === 'map') document.getElementById('map').scrollIntoView();
+    if (step === 'map') document.getElementById('map').scrollIntoView();
     return;
   }
   store.remove('last');
@@ -323,7 +358,11 @@ app.addEventListener('click', e => {
   if (timer && timer.endsAt <= Date.now()) { dismissTimer(timer.key); refit(); } // a finished chip is dismissed; a running one leads to its step
   else location.hash = `#/r/${bar.dataset.timer}`;
 });
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && wantAwake) keepAwake(true); });
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
+  if (wantAwake) keepAwake(true);
+  return refreshOpenRecipe();
+});
 window.addEventListener('hashchange', route);
 window.addEventListener('resize', refit);
 setInterval(tick, 1000);

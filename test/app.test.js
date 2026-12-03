@@ -3,13 +3,13 @@ import assert from 'node:assert/strict';
 
 // Captures the app's HTML and UI events without a browser, layout engine or real device storage.
 const element = () => ({
-  innerHTML: '', style: { setProperty() {} }, dataset: {}, children: [], listeners: {},
+  innerHTML: '', value: '', style: { setProperty() {} }, dataset: {}, children: [], listeners: {},
   clientHeight: 800, scrollHeight: 0, offsetHeight: 0,
   addEventListener(name, handler) { this.listeners[name] = handler; },
   replaceWith(input) { this.replacement = input; }, focus() {}, select() {},
 });
 
-test('changing portions updates shopping, map and step amounts, including substitutes and instruction quantities', async t => {
+test('recipe screens use the selected portions, units and cooking step', async t => {
   const fixture = `T
 portions 8
 100 g cream, or {180 g} half-and-half
@@ -42,7 +42,7 @@ serve > store: Refrigerate leftovers.`;
   };
   globalThis.document = {
     getElementById: id => id === 'app' ? app : html.includes(`id="${id}"`) ? node(`#${id}`) : null,
-    createElement: element, addEventListener() {}, removeEventListener() {},
+    createElement: element, addEventListener: (name, handler) => events.set(name, handler), removeEventListener() {},
   };
   globalThis.window = { addEventListener: (name, handler) => events.set(name, handler) };
   Object.defineProperty(globalThis, 'navigator', { configurable: true, value: {} });
@@ -50,7 +50,7 @@ serve > store: Refrigerate leftovers.`;
   globalThis.localStorage = {
     getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value), removeItem: key => storage.delete(key),
   };
-  globalThis.fetch = async url => ({ text: async () => url === 'recipes/index.txt' ? 'sample' : fixture });
+  globalThis.fetch = async url => new Response(url === 'recipes/index.txt' ? 'sample' : fixture);
   globalThis.setInterval = () => 0;
   await import('../app.js');
   await loaded;
@@ -124,5 +124,57 @@ serve > store: Refrigerate leftovers.`;
     assert.equal(swipe(70, 160), false);
     assert.equal(swipe(0, 0), false);
     assert.equal(location.hash, '#/r/sample/2');
+  });
+
+  await t.test('returning refreshes the open recipe and keeps the current step and scroll position', async () => {
+    const resume = () => {
+      document.visibilityState = 'visible';
+      return events.get('visibilitychange')();
+    };
+    navigate('#/r/sample');
+    node('[data-units]/metric').listeners.click();
+    navigate('#/r/sample/1');
+    assert.ok(html.includes('<b>50 g</b><span>cream'));
+
+    const checks = [];
+    globalThis.fetch = async (url, options) => {
+      const check = Promise.withResolvers();
+      checks.push(check);
+      assert.equal(url, 'recipes/sample.txt');
+      return options?.cache === 'no-cache' ? check.promise : new Response(fixture);
+    };
+    const first = resume();
+    const second = resume();
+    assert.equal(checks.length, 2);
+    const updated = fixture.replace('100 g cream', '120 g cream').replace('Sprinkle with parsley.', 'Fold in the parsley.');
+    navigate('#/r/sample/2');
+    node('#step').scrollTop = 47;
+    checks[1].resolve(new Response(updated));
+    await second;
+    assert.equal(location.hash, '#/r/sample/2');
+    assert.ok(html.includes('Fold in the parsley.'));
+    assert.ok(html.includes('<small>4 portions</small>'));
+    assert.equal(node('#step').scrollTop, 47);
+    checks[0].resolve(new Response(fixture));
+    await first;
+    navigate('#/r/sample/1');
+    assert.ok(html.includes('<b>60 g</b><span>cream'));
+
+    const unchangedStep = node('#step');
+    const offline = resume();
+    checks[2].reject(new TypeError('Offline'));
+    await offline;
+    assert.equal(node('#step'), unchangedStep);
+    const same = resume();
+    checks[3].resolve(new Response(updated));
+    await same;
+    assert.equal(node('#step'), unchangedStep);
+
+    const leaving = resume();
+    navigate('#/');
+    node('#search').value = 'coffee';
+    checks[4].resolve(new Response(fixture));
+    await leaving;
+    assert.equal(node('#search').value, 'coffee');
   });
 });
